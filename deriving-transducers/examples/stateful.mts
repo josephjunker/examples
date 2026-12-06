@@ -26,6 +26,8 @@ type Transformation_5<A, B, Final> = (
     kStep: (b: B) => Final | Terminated<Final>) => Final | Terminated<Final>;
 // end-snippet
 
+export type Transformation_5_Export<A, B, Final> = Transformation_5<A, B, Final>;
+
 // begin-snippet: take
 function take_5<A, Final>(n: number): Transformation_5<A, A, Final> {
     let count = 0;
@@ -46,16 +48,18 @@ function transformArray_5<A, B>(
     collector: ArrayCollector_3<B>,
     arr: Array<A>
 ): Array<B> {
-    let result: Array<B> | Terminated<Array<B>> = [];
+    let result: Array<B> = [];
 
     for (let i = 0; i < arr.length; i++) {
-        result = transformer(arr[i]!, 
-            () => isTerminated(result) ? result.value : result, 
+        const newResult = transformer(arr[i]!, 
+            () => result, 
             transformed => collector(
-                isTerminated(result) ? result.value : result,
+                result,
                 transformed));
         
-        if (isTerminated(result)) return result.value;
+        if (isTerminated(newResult)) return newResult.value;
+
+        result = newResult;
     }
 
     return isTerminated(result) ? result.value : result;

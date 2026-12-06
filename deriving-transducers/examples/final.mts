@@ -72,7 +72,7 @@ function map<A, B>(fn: (a: A) => B): Transformation<A, B> {
 }
 // end-snippet
 
-export const mapExport = map;
+export const map_export = map;
 
 // begin-snippet: collection-polymorphism-demo
 const input = ["the", "quick", "brown", "fox"];
