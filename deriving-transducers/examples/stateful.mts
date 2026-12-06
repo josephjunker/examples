@@ -1,0 +1,63 @@
+import type { MapperOrFilterer_4_Export as MapperOrFilterer_4 } from "./filtering.mts";
+import { 
+    type TerminatedExport as Terminated,
+    isTerminatedExport as isTerminated
+} from "./terminated.mts";
+import type { ArrayCollector_3_Export as ArrayCollector_3 } from "./cps-mapping.mts";
+
+// begin-snippet: taking-bad
+function taking_bad_5<A, Final>(n: number): MapperOrFilterer_4<A, A, Final> {
+    let count = 0;
+    return (item, kSkip, kNext) => {
+        count++;
+        if (count <= n) {
+            return kNext(item);
+        } else {
+            return kSkip();
+        }
+    }
+}
+// end-snippet
+
+// begin-snippet: transformation-5
+type Transformation_5<A, B, Final> = (
+    a: A, 
+    kSkip: () => Final,
+    kStep: (b: B) => Final | Terminated<Final>) => Final | Terminated<Final>;
+// end-snippet
+
+// begin-snippet: take
+function take_5<A, Final>(n: number): Transformation_5<A, A, Final> {
+    let count = 0;
+    return (item, kSkip, kNext) => {
+        count++;
+        if (count <= n) {
+            return kNext(item);
+        } else {
+            return kSkip();
+        }
+    }
+}
+// end-snippet
+
+// begin-snippet: transform-array-5
+function transformArray_5<A, B>(
+    transformer: Transformation_5<A, B, Array<B>>,
+    collector: ArrayCollector_3<B>,
+    arr: Array<A>
+): Array<B> {
+    let result: Array<B> | Terminated<Array<B>> = [];
+
+    for (let i = 0; i < arr.length; i++) {
+        result = transformer(arr[i]!, 
+            () => isTerminated(result) ? result.value : result, 
+            transformed => collector(
+                isTerminated(result) ? result.value : result,
+                transformed));
+        
+        if (isTerminated(result)) return result.value;
+    }
+
+    return isTerminated(result) ? result.value : result;
+}
+// end-snippet
