@@ -3,6 +3,11 @@ import {
     isTerminatedExport as isTerminated
 } from "./terminated.mts";
 
+import { suite } from "uvu";
+import * as assert from "uvu/assert";
+
+const test = suite("composition");
+
 // begin-snippet: consumer
 type Consumer_7<Input, Final> = {
     step: (input: Input, kSkip: () => Final) => Final | Terminated<Final>;
@@ -86,6 +91,11 @@ const evens = transformArray_7(
 );
 // end-snippet
 
+test("evens", () => {
+    assert.equal(evens, [6]);
+});
+
+
 // begin-snippet: partition-by-7
 function partitionBy_7<A, B, Final>(testFn: (a: A) => B): Transformation_7<A, Array<A>, Final> {
 
@@ -125,3 +135,22 @@ function partitionBy_7<A, B, Final>(testFn: (a: A) => B): Transformation_7<A, Ar
     }
 }
 // end-snippet
+
+test("partitioned", () => {
+    const partitioned = transformArray_7(
+        partitionBy_7((n: number) => n % 2 === 0), 
+        collectArray_7(),
+        [1, 3, 5, 2, 7, 4, 6, 9]);
+
+    assert.equal(
+        partitioned,
+        [
+            [1, 3, 5],
+            [2],
+            [7], 
+            [4, 6], 
+            [9]
+        ]);
+})
+
+test.run();

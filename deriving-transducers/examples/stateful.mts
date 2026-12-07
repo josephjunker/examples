@@ -3,7 +3,15 @@ import {
     type TerminatedExport as Terminated,
     isTerminatedExport as isTerminated
 } from "./terminated.mts";
-import type { ArrayCollector_3_Export as ArrayCollector_3 } from "./cps-mapping.mts";
+import { 
+    type ArrayCollector_3_Export as ArrayCollector_3,
+    collectArray_3_export as collectArray_3
+} from "./cps-mapping.mts";
+
+import { suite } from "uvu";
+import * as assert from "uvu/assert";
+
+const test = suite("stateful");
 
 // begin-snippet: taking-bad
 function taking_bad_5<A, Final>(n: number): MapperOrFilterer_4<A, A, Final> {
@@ -65,3 +73,14 @@ function transformArray_5<A, B>(
     return isTerminated(result) ? result.value : result;
 }
 // end-snippet
+
+test("take_5", () => {
+    const result = transformArray_5(
+        take_5<number, Array<number>>(3), 
+        collectArray_3, 
+        [1, 2, 3, 4, 5, 6]);
+
+    assert.equal(result, [1, 2, 3]);
+});
+
+test.run();

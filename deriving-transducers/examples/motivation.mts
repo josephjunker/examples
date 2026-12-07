@@ -9,17 +9,22 @@ import {
     consumeArrayExport as consumeArray,
     collectArrayExport as collectArray,
     collectSetExport as collectSet,
-    mapExport as map,
+    map_export as map,
     partitionByExport as partitionBy,
     take,
     filter
 } from "./final.mts";
 
+import { suite } from "uvu";
+import * as assert from "uvu/assert";
+
+const test = suite("motivation");
+
 // begin-snippet: pipeline_1
 const pipeline_1 = Pipeline
-    .start(map((str: string) => str.toLocaleUpperCase()))
+    .start(map((str: string) => str.split(" ")))
     .into(partitionBy((str) => str.length))
-    .into(take(5))
+    .into(take(3))
     .into(map((arr) => arr.length))
     .end();
 // end-snippet
@@ -31,11 +36,17 @@ function transformArray<A, B>(
     return consumeArray(transformation, collectArray(), [], inputArray);
 }
 
-const inputArray = ["the", "quick", "brown", "fox"];
+const inputArray = ["a b c", "cd ef gh", "a", "b c", "d e", "f g", "a", "b", "c"];
 
 // begin-snippet: arrayResult-1
 const arrayResult_1: Array<number> = transformArray(pipeline_1, inputArray);
 // end-snippet
+
+test("arrayResult_1", () => {
+    assert.equal(
+        arrayResult_1,
+        [2, 1, 3]);
+});
 
 const inputIterable = inputArray.values();
 
@@ -80,6 +91,12 @@ function* transformIterable<A, B>(
 const iterableResult_1: IterableIterator<number> = transformIterable(pipeline_1, inputIterable);
 // end-snippet
 
+test("iterableResult_1", () => {
+    assert.equal(
+        [...iterableResult_1],
+        [2, 1, 3]);
+});
+
 // begin-snippet: array-to-set
 const setResult_1: Set<number> = consumeArray(
     pipeline_1,
@@ -88,6 +105,12 @@ const setResult_1: Set<number> = consumeArray(
     inputArray
 );
 // end-snippet
+
+test("setResult_1", () => {
+    assert.equal(
+        setResult_1,
+        new Set([2, 1, 3]));
+});
 
 // begin-snippet: iterable-map-filter
 function* map_iterable<A, B>(fn: (a: A) => B, input: IterableIterator<A>): IterableIterator<B> {
@@ -118,3 +141,17 @@ function viaIterable(input: IterableIterator<number>): Array<number> {
         map_iterable(x => x * x, input))];
 }
 // end-snippet
+
+test("viaTransducer", () => {
+    assert.equal(
+        viaTransducer([1, 2, 3, 4]),
+        [4, 16]);
+});
+
+test("viaIterable", () => {
+    assert.equal(
+        viaIterable([1, 2, 3, 4].values()),
+        [4, 16]);
+});
+
+test.run();

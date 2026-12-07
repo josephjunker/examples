@@ -4,6 +4,10 @@ import {
     makeTerminatedExport as makeTerminated
 } from "./terminated.mts";
 
+import { suite } from "uvu";
+import * as assert from "uvu/assert";
+
+const test = suite("final");
 
 // begin-snippet: consumer-and-transformation
 type Consumer<Input, Final> = {
@@ -82,6 +86,11 @@ const asArray = consumeArray(pipeline, collectArray(), [], input);
 const asSet = consumeArray(pipeline, collectSet(), new Set(), input);
 // end-snippet
 
+test("polymorphism demo", () => {
+    assert.equal(asArray, [3, 5, 5, 3]);
+    assert.equal(asSet, new Set([3, 5]));
+})
+
 // begin-snippet: consume-iterator
 function consumeIterator<A, B, Final>(
     transformer: Transformation<A, B>,
@@ -102,6 +111,13 @@ function consumeIterator<A, B, Final>(
 }
 // end-snippet
 
+test("consumeIterator", () => {
+    const result = consumeIterator(pipeline, collectArray(), [], [
+        "the", "quick", "brown", "fox"
+    ].values());
+
+    assert.equal(result, [3, 5, 5, 3]);
+});
 
 
 function partitionBy<A, B>(testFn: (a: A) => B): Transformation<A, Array<A>> {
@@ -167,3 +183,5 @@ export function filter<A>(fn: (a: A) => boolean): Transformation<A, A> {
         }
     }
 }
+
+test.run();

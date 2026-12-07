@@ -1,4 +1,9 @@
 
+import { suite } from "uvu";
+import * as assert from "uvu/assert";
+
+const test = suite("cps-mapping");
+
 // begin-snippet: map-array-1
 function mapArray_1<A, B>(
     fn: (a: A) => B,
@@ -16,6 +21,12 @@ function mapArray_1<A, B>(
 mapArray_1((x) => x * 2, [1]);
 // result is [2]
 // end-snippet
+
+test("mapArray_1", () => {
+    assert.equal(
+        mapArray_1((x) => x * 2, [1]),
+        [2]);
+});
 
 // begin-snippet: mapper-2
 type Mapper_2<A, B, Final> = (a: A, k: (b: B) => Final) => Final;
@@ -49,6 +60,15 @@ cpsMapArray_2(
 // result is [2]
 // end-snippet
 
+test("cpsMapArray_2", () => {
+    assert.equal(
+        cpsMapArray_2(
+            (x, k) => k(x * 2),
+            collectArray_2,
+            [1]),
+        [2]);
+})
+
 // begin-snippet: collect-array-3
 function collectArray_3<A>(
     arr: Array<A>,
@@ -57,6 +77,8 @@ function collectArray_3<A>(
     return [...arr, item];
 }
 // end-snippet
+
+export const collectArray_3_export = collectArray_3;
 
 // begin-snippet: array-collector-3
 type ArrayCollector_3<A> = (arr: Array<A>, item: A) => Array<A>
@@ -79,3 +101,14 @@ function cpsMapArray_3<A, B>(
     return result;
 }
 // end-snippet
+
+test("cpsMapArray_3", () => {
+    assert.equal(
+        cpsMapArray_3(
+            (x, k) => k(x * 2),
+            collectArray_3,
+            [1, 2, 3, 4]),
+        [2, 4, 6, 8]);
+})
+
+test.run();
