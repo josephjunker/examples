@@ -12,10 +12,10 @@ const test = suite("final");
 // begin-snippet: consumer-and-transformation
 type Consumer<Input, Final> = {
     step: (input: Input, state: Final) => Final | Terminated<Final>;
-    done: (state: Final) => Final
-}
+    done: (state: Final) => Final;
+};
 
-type Transformation<In, Out> = <Final>(next: Consumer<Out, Final>) => Consumer<In, Final>
+type Transformation<In, Out> = <Final>(next: Consumer<Out, Final>) => Consumer<In, Final>;
 // end-snippet
 
 export type ConsumerExport<A, B> = Consumer<A, B>;
@@ -47,7 +47,7 @@ function collectArray<A>(): Consumer<A, Array<A>> {
             return state;
         },
         done: (state) => state
-    }
+    };
 }
 
 function collectSet<A>(): Consumer<A, Set<A>> {
@@ -57,7 +57,7 @@ function collectSet<A>(): Consumer<A, Set<A>> {
             return state;
         },
         done: (state) => state
-    }
+    };
 }
 // end-snippet
 
@@ -72,7 +72,7 @@ function map<A, B>(fn: (a: A) => B): Transformation<A, B> {
             step: (input, state) => next.step(fn(input), state),
             done: (state) => next.done(state)
         }
-    }
+    };
 }
 // end-snippet
 
@@ -118,7 +118,6 @@ test("consumeIterator", () => {
 
     assert.equal(result, [3, 5, 5, 3]);
 });
-
 
 function partitionBy<A, B>(testFn: (a: A) => B): Transformation<A, Array<A>> {
     return function <Final>(next: Consumer<Array<A>, Final>): Consumer<A, Final> {
@@ -171,7 +170,7 @@ export function take<A>(count: number): Transformation<A, A> {
                     makeTerminated(state);
             },
             done: (state) => next.done(state)
-        }
+        };
     }
 }
 
@@ -181,7 +180,7 @@ export function filter<A>(fn: (a: A) => boolean): Transformation<A, A> {
             step: (input, state) => fn(input) ? next.step(input, state) : state,
             done: (state) => next.done(state)
         }
-    }
+    };
 }
 
 test.run();

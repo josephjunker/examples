@@ -81,7 +81,7 @@ function collectArray_3<A>(
 export const collectArray_3_export = collectArray_3;
 
 // begin-snippet: array-collector-3
-type ArrayCollector_3<A> = (arr: Array<A>, item: A) => Array<A>
+type ArrayCollector_3<A> = (arr: Array<A>, item: A) => Array<A>;
 // end-snippet
 
 export type ArrayCollector_3_Export<A> = ArrayCollector_3<A>;

@@ -23,7 +23,7 @@ function taking_bad_5<A, Final>(n: number): MapperOrFilterer_4<A, A, Final> {
         } else {
             return kSkip();
         }
-    }
+    };
 }
 // end-snippet
 
@@ -46,7 +46,7 @@ function take_5<A, Final>(n: number): Transformation_5<A, A, Final> {
         } else {
             return kSkip();
         }
-    }
+    };
 }
 // end-snippet
 

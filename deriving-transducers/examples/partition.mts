@@ -2,7 +2,9 @@ import { type Transformation_5_Export as Transformation_5 } from "./stateful.mts
 import { type TerminatedExport as Terminated } from "./terminated.mts";
 
 // begin-snippet: partition-by-incomplete
-function partitionBy_incomplete_6<A, B, Final>(testFn: (a: A) => B): Transformation_5<A, Array<A>, Final> {
+function partitionBy_incomplete_6<A, B, Final>(
+    testFn: (a: A) => B): Transformation_5<A, Array<A>, Final> {
+
     let firstCall = true;
     let lastValue: B;
     let buffer: Array<A> = [];
@@ -45,5 +47,5 @@ type Transformation_gnarly_6<A, B, Final> = {
     done: (kStep: (a: A, kSkip: () => Final, kStep: (b: B) => Final) => Final,
            finalSoFar: Final,
            kDone: (final: Final) => Final) => Final
-}
+};
 // end-snippet

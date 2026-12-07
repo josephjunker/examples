@@ -6,7 +6,7 @@ type ContinueOrTerminate<A> = {
 } | {
     tag: "Continue",
     result: A
-}
+};
 // end-snippet
 
 // begin-snippet: terminated

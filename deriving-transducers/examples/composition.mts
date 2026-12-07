@@ -11,8 +11,8 @@ const test = suite("composition");
 // begin-snippet: consumer
 type Consumer_7<Input, Final> = {
     step: (input: Input, kSkip: () => Final) => Final | Terminated<Final>;
-    done: (final: Final) => Final
-}
+    done: (final: Final) => Final;
+};
 // end-snippet
 
 export type Consumer_7_Export<A, B> = Consumer_7<A, B>;
@@ -20,7 +20,7 @@ export type Consumer_7_Export<A, B> = Consumer_7<A, B>;
 // begin-snippet: transformation
 type Transformation_7<Input, Output, Final> = (
     next: Consumer_7<Output, Final>
-) => Consumer_7<Input, Final>
+) => Consumer_7<Input, Final>;
 // end-snippet
 
 export type Transformation_7_Export<A, B, Final> = Transformation_7<A, B, Final>;
@@ -31,8 +31,8 @@ function map_7<A, B, Final>(fn: (a: A) => B): Transformation_7<A, B, Final> {
         return {
             step: (input, kSkip) => next.step(fn(input), kSkip),
             done: (final) => next.done(final)
-        }
-    }
+        };
+    };
 }
 
 function filter_7<A, Final>(fn: (a: A) => boolean): Transformation_7<A, A, Final> {
@@ -40,8 +40,8 @@ function filter_7<A, Final>(fn: (a: A) => boolean): Transformation_7<A, A, Final
         return {
             step: (input, kSkip) => fn(input) ? next.step(input, kSkip) : kSkip(),
             done: (final) => next.done(final)
-        }
-    }
+        };
+    };
 }
 
 // Given an array of strings, return the lengths of the even-length strings
@@ -60,7 +60,7 @@ function collectArray_7<A>(): Consumer_7<A, Array<A>> {
             return final;
         },
         done: (final) => final
-    }
+    };
 }
 
 function transformArray_7<A, B>(
@@ -87,17 +87,16 @@ function transformArray_7<A, B>(
 const evens = transformArray_7(
     pipeline,
     collectArray_7(),
-    ["the", "quick", "brown", "fox", "jumped"]
-);
+    ["the", "quick", "brown", "fox", "jumped"]);
 // end-snippet
 
 test("evens", () => {
     assert.equal(evens, [6]);
 });
 
-
 // begin-snippet: partition-by-7
-function partitionBy_7<A, B, Final>(testFn: (a: A) => B): Transformation_7<A, Array<A>, Final> {
+function partitionBy_7<A, B, Final>(
+    testFn: (a: A) => B): Transformation_7<A, Array<A>, Final> {
 
     return function (next: Consumer_7<Array<A>, Final>): Consumer_7<A, Final> {
         let firstCall = true;
@@ -131,8 +130,8 @@ function partitionBy_7<A, B, Final>(testFn: (a: A) => B): Transformation_7<A, Ar
                 const newFinal = next.step(buffer, () => final);
                 return next.done(isTerminated(newFinal) ? newFinal.value : newFinal);
             }
-        }
-    }
+        };
+    };
 }
 // end-snippet
 

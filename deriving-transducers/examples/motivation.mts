@@ -88,7 +88,8 @@ function* transformIterable<A, B>(
 }
 
 // begin-snippet: iterableResult-1
-const iterableResult_1: IterableIterator<number> = transformIterable(pipeline_1, inputIterable);
+const iterableResult_1: IterableIterator<number> = 
+    transformIterable(pipeline_1, inputIterable);
 // end-snippet
 
 test("iterableResult_1", () => {
@@ -113,13 +114,17 @@ test("setResult_1", () => {
 });
 
 // begin-snippet: iterable-map-filter
-function* map_iterable<A, B>(fn: (a: A) => B, input: IterableIterator<A>): IterableIterator<B> {
+function* map_iterable<A, B>(
+    fn: (a: A) => B, input: IterableIterator<A>): IterableIterator<B> {
+
     for (const value of input) {
         yield fn(value);
     }
 }
 
-function* filter_iterable<A>(fn: (a: A) => boolean, input: IterableIterator<A>): IterableIterator<A> {
+function* filter_iterable<A>(
+    fn: (a: A) => boolean, input: IterableIterator<A>): IterableIterator<A> {
+
     for (const value of input) {
         if (fn(value)) yield value;
     }
@@ -132,8 +137,7 @@ function viaTransducer(input: Array<number>): Array<number> {
         Pipeline.start(map(((x: number) => x * x)))
             .into(filter(x => x % 2 === 0))
             .end(),
-        input
-    )
+        input);
 }
 
 function viaIterable(input: IterableIterator<number>): Array<number> {

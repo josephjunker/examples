@@ -10,7 +10,11 @@ import * as assert from "uvu/assert";
 const test = suite("filtering");
 
 // begin-snippet: mapper-or-filterer
-type MapperOrFilterer_4<A, B, Final> = (a: A, kSkip: () => Final, kStep: (b: B) => Final) => Final;
+type MapperOrFilterer_4<A, B, Final> = (
+    a: A, 
+    kSkip: () => Final, 
+    kStep: (b: B) => Final
+) => Final;
 // end-snippet
 
 export type MapperOrFilterer_4_Export<A, B, Final> = MapperOrFilterer_4<A, B, Final>;
