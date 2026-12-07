@@ -9,7 +9,7 @@ import * as assert from "uvu/assert";
 const test = suite("composition");
 
 // begin-snippet: consumer
-type Consumer_7<Input, Final> = {
+type Consumer_7<Input, Final> = () => {
     step: (input: Input, kSkip: () => Final) => Final | Terminated<Final>;
     done: (final: Final) => Final;
 };
@@ -28,19 +28,23 @@ export type Transformation_7_Export<A, B, Final> = Transformation_7<A, B, Final>
 // begin-snippet: full-pipeline
 function map_7<A, B, Final>(fn: (a: A) => B): Transformation_7<A, B, Final> {
     return function (next: Consumer_7<B, Final>): Consumer_7<A, Final> {
-        return {
-            step: (input, kSkip) => next.step(fn(input), kSkip),
-            done: (final) => next.done(final)
-        };
+        const kNext = next();
+
+        return () => ({
+            step: (input, kSkip) => kNext.step(fn(input), kSkip),
+            done: (final) => kNext.done(final)
+        });
     };
 }
 
 function filter_7<A, Final>(fn: (a: A) => boolean): Transformation_7<A, A, Final> {
     return function (next: Consumer_7<A, Final>): Consumer_7<A, Final> {
-        return {
-            step: (input, kSkip) => fn(input) ? next.step(input, kSkip) : kSkip(),
-            done: (final) => next.done(final)
-        };
+        const kNext = next();
+
+        return () => ({
+            step: (input, kSkip) => fn(input) ? kNext.step(input, kSkip) : kSkip(),
+            done: (final) => kNext.done(final)
+        });
     };
 }
 
@@ -52,7 +56,7 @@ const pipeline: Transformation_7<string, number, Array<number>> =
 
 // Create a consumer which has no "next step"
 function collectArray_7<A>(): Consumer_7<A, Array<A>> {
-    return {
+    return () => ({
         step: (item: A, kSkip: () => Array<A>) => {
             // Get the current state; we have no "next step"
             const final = kSkip();
@@ -60,7 +64,7 @@ function collectArray_7<A>(): Consumer_7<A, Array<A>> {
             return final;
         },
         done: (final) => final
-    };
+    });
 }
 
 function transformArray_7<A, B>(
@@ -68,7 +72,7 @@ function transformArray_7<A, B>(
     collector: Consumer_7<B, Array<B>>,
     arr: Array<A>
 ): Array<B> {
-    const pipeline = transformer(collector);
+    const pipeline = transformer(collector)();
 
     let result: Array<B> = [];
 
@@ -99,11 +103,13 @@ function partitionBy_7<A, B, Final>(
     testFn: (a: A) => B): Transformation_7<A, Array<A>, Final> {
 
     return function (next: Consumer_7<Array<A>, Final>): Consumer_7<A, Final> {
+        const kNext = next();
+
         let firstCall = true;
         let lastValue: B;
         let buffer: Array<A> = [];
 
-        return {
+        return () => ({
             step: (item, kSkip) => {
                 if (firstCall) {
                     firstCall = false;
@@ -123,21 +129,22 @@ function partitionBy_7<A, B, Final>(
                     buffer = [item];
                     lastValue = currentValue;
 
-                    return next.step(oldBuffer, kSkip);
+                    return kNext.step(oldBuffer, kSkip);
                 }
             },
             done: (final) => {
-                const newFinal = next.step(buffer, () => final);
-                return next.done(isTerminated(newFinal) ? newFinal.value : newFinal);
+                const newFinal = kNext.step(buffer, () => final);
+                return kNext.done(isTerminated(newFinal) ? newFinal.value : newFinal);
             }
-        };
+        });
     };
 }
 // end-snippet
 
 test("partitioned", () => {
     const partitioned = transformArray_7(
-        partitionBy_7((n: number) => n % 2 === 0), 
+        partitionBy_7<number, boolean, Array<Array<number>>>
+            ((n: number) => n % 2 === 0), 
         collectArray_7(),
         [1, 3, 5, 2, 7, 4, 6, 9]);
 

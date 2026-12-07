@@ -58,13 +58,13 @@ function* transformIterable<A, B>(
 ): IterableIterator<B> {
     let result: Array<B> | Terminated<Array<B>> = []
 
-    const consumer = transformation({
+    const consumer = transformation(() => ({
         step: (b: B, state: Array<B>) => {
             state.push(b);
             return state;
         },
         done: (state: Array<B>) => state
-    });
+    }))();
 
     for (const item of input) {
         result = consumer.step(item, result);

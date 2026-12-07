@@ -14,7 +14,7 @@ function transformArray_7<A, B>(
     collector: Consumer_7<B, Array<B>>,
     arr: Array<A>
 ): Array<B> {
-    const pipeline = transformer(collector);
+    const pipeline = transformer(collector)();
 
     let result: Array<B> = [];
 

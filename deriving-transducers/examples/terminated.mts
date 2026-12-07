@@ -10,14 +10,16 @@ type ContinueOrTerminate<A> = {
 // end-snippet
 
 // begin-snippet: terminated
-type Terminated<T> = { tag: "Terminated"; value: T };
+const tag = "magic string unlikely to ever occur elsewhere in practice" as const;
+
+type Terminated<T> = { tag: typeof tag; value: T };
 
 function makeTerminated<T>(value: T): Terminated<T> {
-    return { tag: "Terminated", value };
+    return { tag, value };
 }
 
 function isTerminated<T>(value: T | Terminated<T>): value is Terminated<T> {
-    return value && (value as Terminated<T>).tag === "Terminated";
+    return value && (value as Terminated<T>).tag === tag;
 }
 // end-snippet
 

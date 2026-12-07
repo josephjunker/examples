@@ -28,7 +28,7 @@ function taking_bad_5<A, Final>(n: number): MapperOrFilterer_4<A, A, Final> {
 // end-snippet
 
 // begin-snippet: transformation-5
-type Transformation_5<A, B, Final> = (
+type Transformation_5<A, B, Final> = () => (
     a: A, 
     kSkip: () => Final,
     kStep: (b: B) => Final | Terminated<Final>) => Final | Terminated<Final>;
@@ -38,13 +38,16 @@ export type Transformation_5_Export<A, B, Final> = Transformation_5<A, B, Final>
 
 // begin-snippet: take
 function take_5<A, Final>(n: number): Transformation_5<A, A, Final> {
-    let count = 0;
-    return (item, kSkip, kNext) => {
-        count++;
-        if (count <= n) {
-            return kNext(item);
-        } else {
-            return kSkip();
+    return function () {
+        let count = 0;
+
+        return (item, kSkip, kNext) => {
+            count++;
+            if (count <= n) {
+                return kNext(item);
+            } else {
+                return kSkip();
+            }
         }
     };
 }
@@ -52,14 +55,16 @@ function take_5<A, Final>(n: number): Transformation_5<A, A, Final> {
 
 // begin-snippet: transform-array-5
 function transformArray_5<A, B>(
-    transformer: Transformation_5<A, B, Array<B>>,
+    transformation: Transformation_5<A, B, Array<B>>,
     collector: ArrayCollector_3<B>,
     arr: Array<A>
 ): Array<B> {
     let result: Array<B> = [];
 
+    const transform = transformation();
+
     for (let i = 0; i < arr.length; i++) {
-        const newResult = transformer(arr[i]!, 
+        const newResult = transform(arr[i]!, 
             () => result, 
             transformed => collector(
                 result,
@@ -82,5 +87,25 @@ test("take_5", () => {
 
     assert.equal(result, [1, 2, 3]);
 });
+
+
+test("state does not leak", () => {
+    const transform = take_5<number, Array<number>>(3);
+
+    const result_1 = transformArray_5(
+        transform,
+        collectArray_3, 
+        [1, 2, 3, 4, 5, 6]);
+
+    assert.equal(result_1, [1, 2, 3]);
+
+    const result_2 = transformArray_5(
+        transform,
+        collectArray_3, 
+        [4, 5, 6, 7, 8, 9]);
+
+    assert.equal(result_2, [4, 5, 6]);
+});
+
 
 test.run();

@@ -9,7 +9,7 @@ function partitionBy_incomplete_6<A, B, Final>(
     let lastValue: B;
     let buffer: Array<A> = [];
 
-    return (item, kSkip, kNext) => {
+    return () => (item, kSkip, kNext) => {
         if (firstCall) {
             firstCall = false;
             lastValue = testFn(item);
@@ -35,14 +35,14 @@ function partitionBy_incomplete_6<A, B, Final>(
 // end-snippet
 
 // begin-snippet: transformation-bad
-type Transformation_bad_6<A, B, Final> = {
+type Transformation_bad_6<A, B, Final> = () => {
     step: (a: A, kSkip: () => Final, kStep: (b: B) => Final) => Final | Terminated<Final>;
     done: (kStep: (b: B) => Final, kDone: (final: Final) => Final) => Final
 }
 // end-snippet
 
 // begin-snippet: transformation-gnarly
-type Transformation_gnarly_6<A, B, Final> = {
+type Transformation_gnarly_6<A, B, Final> = () => {
     step: (a: A, kSkip: () => Final, kStep: (b: B) => Final) => Final | Terminated<Final>;
     done: (kStep: (a: A, kSkip: () => Final, kStep: (b: B) => Final) => Final,
            finalSoFar: Final,

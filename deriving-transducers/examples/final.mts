@@ -10,7 +10,7 @@ import * as assert from "uvu/assert";
 const test = suite("final");
 
 // begin-snippet: consumer-and-transformation
-type Consumer<Input, Final> = {
+type Consumer<Input, Final> = () => {
     step: (input: Input, state: Final) => Final | Terminated<Final>;
     done: (state: Final) => Final;
 };
@@ -28,7 +28,7 @@ function consumeArray<A, B, Final>(
     init: Final,
     arr: Array<A>
 ): Final {
-    const pipeline = transformer(collector);
+    const pipeline = transformer(collector)();
 
     let result: Final | Terminated<Final> = init;
 
@@ -41,23 +41,23 @@ function consumeArray<A, B, Final>(
 }
 
 function collectArray<A>(): Consumer<A, Array<A>> {
-    return {
+    return () => ({
         step: (item, state) => {
             state.push(item);
             return state;
         },
         done: (state) => state
-    };
+    });
 }
 
 function collectSet<A>(): Consumer<A, Set<A>> {
-    return {
+    return () => ({
         step: (item, state) => {
             state.add(item);
             return state;
         },
         done: (state) => state
-    };
+    });
 }
 // end-snippet
 
@@ -68,10 +68,12 @@ export const collectSetExport = collectSet;
 // begin-snippet: map
 function map<A, B>(fn: (a: A) => B): Transformation<A, B> {
     return function <Final>(next: Consumer<B, Final>): Consumer<A, Final> {
-        return {
-            step: (input, state) => next.step(fn(input), state),
-            done: (state) => next.done(state)
-        }
+        const kNext = next();
+
+        return () => ({
+            step: (input, state) => kNext.step(fn(input), state),
+            done: (state) => kNext.done(state)
+        });
     };
 }
 // end-snippet
@@ -83,7 +85,7 @@ const input = ["the", "quick", "brown", "fox"];
 const pipeline = map((str: string) => str.length);
 
 const asArray = consumeArray(pipeline, collectArray(), [], input);
-const asSet = consumeArray(pipeline, collectSet(), new Set(), input);
+const asSet = consumeArray(pipeline, collectSet(), new Set<number>(), input);
 // end-snippet
 
 test("polymorphism demo", () => {
@@ -98,7 +100,7 @@ function consumeIterator<A, B, Final>(
     init: Final,
     iter: IterableIterator<A>
 ): Final {
-    const pipeline = transformer(collector);
+    const pipeline = transformer(collector)();
 
     let result: Final | Terminated<Final> = init;
 
@@ -121,11 +123,13 @@ test("consumeIterator", () => {
 
 function partitionBy<A, B>(testFn: (a: A) => B): Transformation<A, Array<A>> {
     return function <Final>(next: Consumer<Array<A>, Final>): Consumer<A, Final> {
+        const kNext = next();
+
         let firstCall = true;
         let lastValue: B;
         let buffer: Array<A> = [];
 
-        return {
+        return () => ({
             step: (item, state) => {
                 if (firstCall) {
                     firstCall = false;
@@ -145,14 +149,14 @@ function partitionBy<A, B>(testFn: (a: A) => B): Transformation<A, Array<A>> {
                     buffer = [item];
                     lastValue = currentValue;
 
-                    return next.step(oldBuffer, state);
+                    return kNext.step(oldBuffer, state);
                 }
             },
             done: (final) => {
-                const newFinal = next.step(buffer, final);
-                return next.done(isTerminated(newFinal) ? newFinal.value : newFinal);
+                const newFinal = kNext.step(buffer, final);
+                return kNext.done(isTerminated(newFinal) ? newFinal.value : newFinal);
             }
-        }
+        })
     }
 }
 
@@ -160,26 +164,30 @@ export const partitionByExport = partitionBy;
 
 export function take<A>(count: number): Transformation<A, A> {
     return function <Final>(next: Consumer<A, Final>): Consumer<A, Final> {
+        const kNext = next();
+
         let taken = 0;
-        return {
+        return () => ({
             step: (input, state) => {
                 taken++;
 
                 return taken <= count ?
-                    next.step(input, state) :
+                    kNext.step(input, state) :
                     makeTerminated(state);
             },
-            done: (state) => next.done(state)
-        };
+            done: (state) => kNext.done(state)
+        });
     }
 }
 
 export function filter<A>(fn: (a: A) => boolean): Transformation<A, A> {
     return function <Final>(next: Consumer<A, Final>): Consumer<A, Final> {
-        return {
-            step: (input, state) => fn(input) ? next.step(input, state) : state,
-            done: (state) => next.done(state)
-        }
+        const kNext = next();
+
+        return () => ({
+            step: (input, state) => fn(input) ? kNext.step(input, state) : state,
+            done: (state) => kNext.done(state)
+        });
     };
 }
 
