@@ -30,14 +30,16 @@ function consumeArray<A, B, Final>(
 ): Final {
     const pipeline = transformer(collector)();
 
-    let result: Final | Terminated<Final> = init;
+    let result: Final = init;
 
     for (let i = 0; i < arr.length; i++) {
-        result = pipeline.step(arr[i]!, result);
-        if (isTerminated(result)) break;
+        const newResult = pipeline.step(arr[i]!, result);
+        if (isTerminated(newResult)) return pipeline.done(newResult.value);
+
+        result = newResult;
     }
 
-    return pipeline.done(isTerminated(result) ? result.value : result);
+    return pipeline.done(result);
 }
 
 function collectArray<A>(): Consumer<A, Array<A>> {
