@@ -105,6 +105,7 @@ function partitionBy_7<A, B, Final>(
     return function (next: Consumer_7<Array<A>, Final>): Consumer_7<A, Final> {
         const kNext = next();
 
+        let isDone = false;
         let firstCall = true;
         let lastValue: B;
         let buffer: Array<A> = [];
@@ -129,12 +130,20 @@ function partitionBy_7<A, B, Final>(
                     buffer = [item];
                     lastValue = currentValue;
 
-                    return kNext.step(oldBuffer, kSkip);
+                    const result = kNext.step(oldBuffer, kSkip);
+
+                    if (isTerminated(result)) isDone = true;
+
+                    return result;
                 }
             },
             done: (final) => {
-                const newFinal = kNext.step(buffer, () => final);
-                return kNext.done(isTerminated(newFinal) ? newFinal.value : newFinal);
+                if (isDone) {
+                    return kNext.done(final);
+                } else {
+                    const newFinal = kNext.step(buffer, () => final);
+                    return kNext.done(isTerminated(newFinal) ? newFinal.value : newFinal);
+                }
             }
         });
     };

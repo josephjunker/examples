@@ -29,6 +29,7 @@ test("mapArray_1", () => {
 });
 
 // begin-snippet: mapper-2
+// `k` is the new continuation
 type Mapper_2<A, B, Final> = (a: A, k: (b: B) => Final) => Final;
 // end-snippet
 
@@ -54,7 +55,10 @@ function collectArray_2<A>(
 }
 
 cpsMapArray_2(
+
+    // our mapping function passes its result to `k`
     (x, k) => k(x * 2),
+
     collectArray_2,
     [1]);
 // result is [2]
