@@ -45,10 +45,10 @@ function take_5<A, Final>(n: number): Transformation_5<A, A, Final> {
         return (item, kSkip, kNext) => {
             count++;
             if (count <= n) {
-                const result = kNext(item);
-                return isTerminated(result) ? result : makeTerminated(result);
+                return kNext(item);
             } else {
-                return kSkip();
+                const result = kSkip();
+                return isTerminated(result) ? result : makeTerminated(result);
             }
         }
     };
