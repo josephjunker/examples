@@ -70,12 +70,14 @@ export const collectSetExport = collectSet;
 // begin-snippet: map
 function map<A, B>(fn: (a: A) => B): Transformation<A, B> {
     return function <Final>(next: Consumer<B, Final>): Consumer<A, Final> {
-        const kNext = next();
+        return () => {
+            const kNext = next();
 
-        return () => ({
-            step: (input, state) => kNext.step(fn(input), state),
-            done: (state) => kNext.done(state)
-        });
+            return {
+                step: (input, state) => kNext.step(fn(input), state),
+                done: (state) => kNext.done(state)
+            };
+        };
     };
 }
 // end-snippet
@@ -125,40 +127,42 @@ test("consumeIterator", () => {
 
 function partitionBy<A, B>(testFn: (a: A) => B): Transformation<A, Array<A>> {
     return function <Final>(next: Consumer<Array<A>, Final>): Consumer<A, Final> {
-        const kNext = next();
+        return () => {
+            const kNext = next();
 
-        let firstCall = true;
-        let lastValue: B;
-        let buffer: Array<A> = [];
+            let firstCall = true;
+            let lastValue: B;
+            let buffer: Array<A> = [];
 
-        return () => ({
-            step: (item, state) => {
-                if (firstCall) {
-                    firstCall = false;
-                    lastValue = testFn(item);
-                    buffer.push(item);
+            return {
+                step: (item, state) => {
+                    if (firstCall) {
+                        firstCall = false;
+                        lastValue = testFn(item);
+                        buffer.push(item);
 
-                    return state;
+                        return state;
+                    }
+
+                    const currentValue = testFn(item);
+
+                    if (currentValue === lastValue) {
+                        buffer.push(item);
+                        return state;
+                    } else {
+                        const oldBuffer = buffer;
+                        buffer = [item];
+                        lastValue = currentValue;
+
+                        return kNext.step(oldBuffer, state);
+                    }
+                },
+                done: (final) => {
+                    const newFinal = kNext.step(buffer, final);
+                    return kNext.done(isTerminated(newFinal) ? newFinal.value : newFinal);
                 }
-
-                const currentValue = testFn(item);
-
-                if (currentValue === lastValue) {
-                    buffer.push(item);
-                    return state;
-                } else {
-                    const oldBuffer = buffer;
-                    buffer = [item];
-                    lastValue = currentValue;
-
-                    return kNext.step(oldBuffer, state);
-                }
-            },
-            done: (final) => {
-                const newFinal = kNext.step(buffer, final);
-                return kNext.done(isTerminated(newFinal) ? newFinal.value : newFinal);
-            }
-        })
+            };
+        };
     }
 }
 
@@ -166,30 +170,35 @@ export const partitionByExport = partitionBy;
 
 export function take<A>(count: number): Transformation<A, A> {
     return function <Final>(next: Consumer<A, Final>): Consumer<A, Final> {
-        const kNext = next();
+        return () => {
+            const kNext = next();
 
-        let taken = 0;
-        return () => ({
-            step: (input, state) => {
-                taken++;
+            let taken = 0;
 
-                return taken <= count ?
-                    kNext.step(input, state) :
-                    makeTerminated(state);
-            },
-            done: (state) => kNext.done(state)
-        });
+            return {
+                step: (input, state) => {
+                    taken++;
+
+                    return taken <= count ?
+                        kNext.step(input, state) :
+                        makeTerminated(state);
+                },
+                done: (state) => kNext.done(state)
+            };
+        };
     }
 }
 
 export function filter<A>(fn: (a: A) => boolean): Transformation<A, A> {
     return function <Final>(next: Consumer<A, Final>): Consumer<A, Final> {
-        const kNext = next();
+        return () => {
+            const kNext = next();
 
-        return () => ({
-            step: (input, state) => fn(input) ? kNext.step(input, state) : state,
-            done: (state) => kNext.done(state)
-        });
+            return {
+                step: (input, state) => fn(input) ? kNext.step(input, state) : state,
+                done: (state) => kNext.done(state)
+            };
+        };
     };
 }
 

@@ -28,23 +28,27 @@ export type Transformation_7_Export<A, B, Final> = Transformation_7<A, B, Final>
 // begin-snippet: full-pipeline
 function map_7<A, B, Final>(fn: (a: A) => B): Transformation_7<A, B, Final> {
     return function (next: Consumer_7<B, Final>): Consumer_7<A, Final> {
-        const kNext = next();
+        return () => { 
+            const kNext = next();
 
-        return () => ({
-            step: (input, kSkip) => kNext.step(fn(input), kSkip),
-            done: (final) => kNext.done(final)
-        });
+            return {
+                step: (input, kSkip) => kNext.step(fn(input), kSkip),
+                done: (final) => kNext.done(final)
+            };
+        }
     };
 }
 
 function filter_7<A, Final>(fn: (a: A) => boolean): Transformation_7<A, A, Final> {
     return function (next: Consumer_7<A, Final>): Consumer_7<A, Final> {
-        const kNext = next();
+        return () => { 
+            const kNext = next();
 
-        return () => ({
-            step: (input, kSkip) => fn(input) ? kNext.step(input, kSkip) : kSkip(),
-            done: (final) => kNext.done(final)
-        });
+            return {
+                step: (input, kSkip) => fn(input) ? kNext.step(input, kSkip) : kSkip(),
+                done: (final) => kNext.done(final)
+            };
+        };
     };
 }
 
@@ -103,49 +107,51 @@ function partitionBy_7<A, B, Final>(
     testFn: (a: A) => B): Transformation_7<A, Array<A>, Final> {
 
     return function (next: Consumer_7<Array<A>, Final>): Consumer_7<A, Final> {
-        const kNext = next();
+        return () => {
+            const kNext = next();
 
-        let isDone = false;
-        let firstCall = true;
-        let lastValue: B;
-        let buffer: Array<A> = [];
+            let isDone = false;
+            let firstCall = true;
+            let lastValue: B;
+            let buffer: Array<A> = [];
 
-        return () => ({
-            step: (item, kSkip) => {
-                if (firstCall) {
-                    firstCall = false;
-                    lastValue = testFn(item);
-                    buffer.push(item);
+            return {
+                step: (item, kSkip) => {
+                    if (firstCall) {
+                        firstCall = false;
+                        lastValue = testFn(item);
+                        buffer.push(item);
 
-                    return kSkip();
+                        return kSkip();
+                    }
+
+                    const currentValue = testFn(item);
+
+                    if (currentValue === lastValue) {
+                        buffer.push(item);
+                        return kSkip();
+                    } else {
+                        const oldBuffer = buffer;
+                        buffer = [item];
+                        lastValue = currentValue;
+
+                        const result = kNext.step(oldBuffer, kSkip);
+
+                        if (isTerminated(result)) isDone = true;
+
+                        return result;
+                    }
+                },
+                done: (final) => {
+                    if (isDone) {
+                        return kNext.done(final);
+                    } else {
+                        const newFinal = kNext.step(buffer, () => final);
+                        return kNext.done(isTerminated(newFinal) ? newFinal.value : newFinal);
+                    }
                 }
-
-                const currentValue = testFn(item);
-
-                if (currentValue === lastValue) {
-                    buffer.push(item);
-                    return kSkip();
-                } else {
-                    const oldBuffer = buffer;
-                    buffer = [item];
-                    lastValue = currentValue;
-
-                    const result = kNext.step(oldBuffer, kSkip);
-
-                    if (isTerminated(result)) isDone = true;
-
-                    return result;
-                }
-            },
-            done: (final) => {
-                if (isDone) {
-                    return kNext.done(final);
-                } else {
-                    const newFinal = kNext.step(buffer, () => final);
-                    return kNext.done(isTerminated(newFinal) ? newFinal.value : newFinal);
-                }
-            }
-        });
+            };
+        };
     };
 }
 // end-snippet
