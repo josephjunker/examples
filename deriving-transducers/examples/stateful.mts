@@ -1,7 +1,8 @@
 import type { MapperOrFilterer_4_Export as MapperOrFilterer_4 } from "./filtering.mts";
 import { 
     type TerminatedExport as Terminated,
-    isTerminatedExport as isTerminated
+    isTerminatedExport as isTerminated,
+    makeTerminatedExport as makeTerminated
 } from "./terminated.mts";
 import { 
     type ArrayCollector_3_Export as ArrayCollector_3,
@@ -44,7 +45,8 @@ function take_5<A, Final>(n: number): Transformation_5<A, A, Final> {
         return (item, kSkip, kNext) => {
             count++;
             if (count <= n) {
-                return kNext(item);
+                const result = kNext(item);
+                return isTerminated(result) ? result : makeTerminated(result);
             } else {
                 return kSkip();
             }
