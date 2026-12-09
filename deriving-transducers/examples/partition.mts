@@ -5,30 +5,32 @@ import { type TerminatedExport as Terminated } from "./terminated.mts";
 function partitionBy_incomplete_6<A, B, Final>(
     testFn: (a: A) => B): Transformation_5<A, Array<A>, Final> {
 
-    let firstCall = true;
-    let lastValue: B;
-    let buffer: Array<A> = [];
+    return () => {
+        let firstCall = true;
+        let lastValue: B;
+        let buffer: Array<A> = [];
 
-    return () => (item, kSkip, kNext) => {
-        if (firstCall) {
-            firstCall = false;
-            lastValue = testFn(item);
-            buffer.push(item);
+        return (item, kSkip, kNext) => {
+            if (firstCall) {
+                firstCall = false;
+                lastValue = testFn(item);
+                buffer.push(item);
 
-            return kSkip();
-        }
+                return kSkip();
+            }
 
-        const currentValue = testFn(item);
+            const currentValue = testFn(item);
 
-        if (currentValue === lastValue) {
-            buffer.push(item);
-            return kSkip();
-        } else {
-            const oldBuffer = buffer;
-            buffer = [item];
-            lastValue = currentValue;
+            if (currentValue === lastValue) {
+                buffer.push(item);
+                return kSkip();
+            } else {
+                const oldBuffer = buffer;
+                buffer = [item];
+                lastValue = currentValue;
 
-            return kNext(oldBuffer);
+                return kNext(oldBuffer);
+            }
         }
     }
 }
