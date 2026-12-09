@@ -147,7 +147,8 @@ function partitionBy_7<A, B, Final>(
                         return kNext.done(final);
                     } else {
                         const newFinal = kNext.step(buffer, () => final);
-                        return kNext.done(isTerminated(newFinal) ? newFinal.value : newFinal);
+                        return kNext.done(
+                            isTerminated(newFinal) ? newFinal.value : newFinal);
                     }
                 }
             };
