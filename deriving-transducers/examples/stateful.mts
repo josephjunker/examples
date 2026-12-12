@@ -77,7 +77,7 @@ function transformArray_5<A, B>(
         result = newResult;
     }
 
-    return isTerminated(result) ? result.value : result;
+    return result;
 }
 // end-snippet
 
