@@ -41,6 +41,7 @@ async function singleBenchmark<T>(count: number, fn: () => T): Promise<number> {
     return stop - start;
 }
 
+// begin-snippet: consumption-functions
 function runBoxed(): Array<number> {
     let result = new Array(data.length);
 
@@ -74,6 +75,7 @@ function runUnboxed(): Array<number> {
 
     return result;
 }
+// end-snippet
 
 const REPS_PER_BENCHMARK = 10;
 const NUM_BENCHMARKS = 30;
