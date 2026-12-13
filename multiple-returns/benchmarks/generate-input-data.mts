@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 
 // begin-snippet: data-generation
-export type Data = {
+type Data = {
     start: number;
     stop: number;
     step: number;
