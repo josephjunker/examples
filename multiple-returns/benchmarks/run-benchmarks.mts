@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { type Data } from "./generate-input-data.mts";
 import { writeFileSync } from "node:fs";
-import { unfoldBoxed, unfoldUnboxed } from "./unfolds.mts";
+import { 
+    unfoldBoxedExport as unfoldBoxed,
+    unfoldUnboxedExport as unfoldUnboxed } from "../examples/unfolds.mts";
 
 console.log("Loading input data");
 
