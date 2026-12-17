@@ -53,13 +53,19 @@ function runBoxed(): Array<number> {
     for (let i = 0; i < data.length; i++) {
         const input = data[i]!;
 
-        result[i] = unfoldBoxed(input.start, (seed) =>
-            seed < input.stop
+        result[i] = unfoldBoxed(input.start, (seed) => {
+            const countsUp = input.step > input.start;
+            const keepGoing = countsUp 
+                ? seed < input.stop 
+                : seed > input.stop;
+
+            return keepGoing
                 ? {
                       seed: seed + input.step,
                       result: seed,
                   }
-                : undefined,
+                : undefined;
+        }
         );
     }
 
@@ -73,8 +79,16 @@ function runUnboxed(): Array<number> {
         const input = data[i]!;
         result[i] = unfoldUnboxed<number, number>(
             input.start,
-            (seed, step, end) =>
-                seed < input.stop ? step(seed + input.step, seed) : end(),
+            (seed, step, end) => {
+                const countsUp = input.step > input.start;
+                const keepGoing = countsUp 
+                    ? seed < input.stop 
+                    : seed > input.stop;
+
+                return keepGoing 
+                    ? step(seed + input.step, seed) 
+                    : end();
+            }
         );
     }
 
