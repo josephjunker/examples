@@ -1,4 +1,0 @@
-[40646:0x2a58c000]       80 ms: Scavenge 15.2 (18.5) -> 15.0 (21.5) MB, pooled: 0 MB, 0.82 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
-[40646:0x2a58c000]       98 ms: Scavenge 26.5 (33.0) -> 26.5 (37.0) MB, pooled: 0 MB, 1.47 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
-[40646:0x2a58c000]      124 ms: Scavenge 43.7 (54.1) -> 43.6 (62.1) MB, pooled: 0 MB, 3.79 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
-[40646:0x2a58c000]      160 ms: Scavenge 69.4 (87.9) -> 69.4 (103.9) MB, pooled: 0 MB, 2.01 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 

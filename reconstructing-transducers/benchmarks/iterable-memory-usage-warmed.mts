@@ -26,7 +26,7 @@ export function iterablePipeline_1(
 let i = 0;
 
 setInterval(() => {
-  const results = iterablePipeline_1(5, 5_000_000);
+  const results = iterablePipeline_1(5, 1_000_000);
   i++;
   if (i === 5) process.exit();
 }, 10_000)

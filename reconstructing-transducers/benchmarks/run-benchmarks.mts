@@ -5,17 +5,8 @@ async function waitOneSecond() {
     await new Promise((resolve) => setTimeout(resolve, 1000));
 }
 
-async function runGC() {
-    // I've tried benchmarks with and without manual GC; it appears to make no difference
-    // if (!global || !global.gc) throw new Error("Run with --expose-gc");
-    // global.gc();
-    // GC collection is not guaranteed after calling global.gc(), but
-    // 1 second seems like vastly more time than it would need.
-    await waitOneSecond();
-}
-
 async function singleBenchmark<T>(count: number, fn: (dataSize: number) => T, dataSize: number): Promise<number> {
-    await runGC();
+    await waitOneSecond();
     const results = new Array(count);
     const start = performance.now();
 

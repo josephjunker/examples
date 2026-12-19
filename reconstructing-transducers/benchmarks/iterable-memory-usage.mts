@@ -23,7 +23,7 @@ export function iterablePipeline_1(
     return results;
 }
 
-const results = iterablePipeline_1(5, 5_000_000);
+const results = iterablePipeline_1(5, 1_000_000);
 
 // I want to make sure these results get collected and the loop as a whole
 // doesn't get optimized away, and this seems like one way to do it
