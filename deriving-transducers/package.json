@@ -14,7 +14,7 @@
   "bugs": {
     "url": "https://github.com/JosephJNK/examples/issues"
   },
-  "homepage": "https://jnkr.tech/blog/removing-recursion",
+  "homepage": "https://jnkr.tech/blog/deriving-transducers",
   "author": "Joseph Junker",
   "license": "CC0-1.0",
   "devDependencies": {
