@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { writeFileSync } from "node:fs";
 import { iterablePipeline_1, transducerPipeline_1 } from "./pipelines.mts";
 
