@@ -57,6 +57,7 @@ function computeOnce(benchmarkData: RunResults) {
     console.log(
         `Iterable is ${threeDigits(iterableMedian / transducerMedian)}x slower than transducer for data size ${benchmarkData.dataSize}`
     );
+    console.log();
 }
 
 for (const data of benchmarkData) {

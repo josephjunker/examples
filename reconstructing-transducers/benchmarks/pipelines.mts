@@ -1,7 +1,7 @@
 import { collectArray, count, filter, map, Pipeline, take, transform } from "../examples/everything.mts";
 import { countIterable, filterIterable, mapIterable, takeIterable } from "./iterables.mts";
 
-export function iterablePipeline_1(
+export function iterablePipeline(
     step: number,
     count: number
 ): Array<number> {
@@ -16,7 +16,7 @@ export function iterablePipeline_1(
     return [...taken];
 }
 
-export function transducerPipeline_1(
+export function transducerPipeline(
     step: number,
     itemCount: number,
 ): Array<number> {

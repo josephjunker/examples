@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { iterablePipeline_1, transducerPipeline_1 } from "./pipelines.mts";
+import { iterablePipeline, transducerPipeline } from "./pipelines.mts";
 
 async function waitOneSecond() {
     await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -36,8 +36,8 @@ async function singleBenchmark<T>(count: number, fn: (dataSize: number) => T, da
 function runIterable(dataSize: number): Array<Array<number>> {
     let result = new Array(1000);
 
-    for (let i = 1; i <= 10; i++) {
-        result[i] = iterablePipeline_1(Math.ceil(i / 100), dataSize);
+    for (let i = 1; i <= 1000; i++) {
+        result[i] = iterablePipeline(Math.ceil(i / 100), dataSize);
     }
 
     return result;
@@ -46,8 +46,8 @@ function runIterable(dataSize: number): Array<Array<number>> {
 function runTransducer(dataSize: number): Array<Array<number>> {
     let result = new Array(1000);
 
-    for (let i = 1; i <= 10; i++) {
-        result[i] = transducerPipeline_1(Math.ceil(i / 100), dataSize);
+    for (let i = 1; i <= 1000; i++) {
+        result[i] = transducerPipeline(Math.ceil(i / 100), dataSize);
     }
 
     return result;
@@ -63,7 +63,7 @@ async function oneSuite({
     repsPerBenchmark,
     dataSize
 }: SuiteArgs) {
-    const NUM_BENCHMARKS = 30;
+    const NUM_BENCHMARKS = 10;
 
     const iterableResults: Array<number> = [];
     const transducerResults: Array<number> = [];
@@ -93,10 +93,9 @@ async function oneSuite({
 console.log();
 
 const suiteArgs: Array<SuiteArgs> = [
-    { dataSize: 10, repsPerBenchmark: 10_000 },
-    { dataSize: 100, repsPerBenchmark: 1_000 },
-    { dataSize: 1_000, repsPerBenchmark: 1000 },
-    { dataSize: 10_000, repsPerBenchmark: 10 }
+    { dataSize: 10, repsPerBenchmark: 10 },
+    { dataSize: 100, repsPerBenchmark: 10 },
+    { dataSize: 1_000, repsPerBenchmark: 10 },
 ]
 
 const results = [];

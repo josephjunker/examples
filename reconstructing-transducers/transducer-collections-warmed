@@ -1,0 +1,16 @@
+[49407:0x4027c000]    10089 ms: Scavenge 15.2 (18.3) -> 15.0 (19.3) MB, pooled: 0 MB, 0.70 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[49407:0x4027c000]    10107 ms: Scavenge 26.5 (30.7) -> 26.5 (32.7) MB, pooled: 0 MB, 1.20 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[49407:0x4027c000]    10131 ms: Scavenge 43.7 (49.9) -> 43.6 (53.9) MB, pooled: 0 MB, 1.63 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[49407:0x4027c000]    10165 ms: Scavenge 69.4 (79.6) -> 69.4 (87.6) MB, pooled: 0 MB, 1.96 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[49407:0x4027c000]    20070 ms: Scavenge 108.0 (126.3) -> 108.0 (126.3) MB, pooled: 0 MB, 6.27 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[49407:0x4027c000]    20291 ms: Scavenge 144.3 (162.5) -> 125.2 (159.4) MB, pooled: 0 MB, 2.70 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[49407:0x4027c000]    20411 ms: Scavenge 151.0 (185.2) -> 151.0 (217.2) MB, pooled: 0 MB, 2.56 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[49407:0x4027c000]    30076 ms: Scavenge 189.6 (255.8) -> 189.6 (255.8) MB, pooled: 0 MB, 6.03 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[49407:0x4027c000]    30303 ms: Scavenge 225.8 (292.0) -> 206.8 (273.0) MB, pooled: 0 MB, 2.54 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[49407:0x4027c000]    30422 ms: Scavenge 232.5 (298.7) -> 232.5 (362.7) MB, pooled: 0 MB, 3.48 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[49407:0x4027c000]    30600 ms: Mark-Compact 271.1 (401.3) -> 7.2 (136.4) MB, pooled: 0 MB, 13.84 / 0.00 ms  (+ 1.0 ms in 24 steps since start of marking, biggest step 0.2 ms, walltime since start of marking 15 ms) (average mu = 1.000, current mu = 1.000) finalize incremental marking via task; GC in old space requested
+[49407:0x4027c000]    40415 ms: Scavenge 69.3 (198.9) -> 33.0 (35.6) MB, pooled: 128 MB, 4.21 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[49407:0x4027c000]    40591 ms: Mark-Compact 71.6 (74.3) -> 45.9 (50.8) MB, pooled: 125 MB, 6.82 / 0.00 ms  (+ 0.0 ms in 2 steps since start of marking, biggest step 0.0 ms, walltime since start of marking 176 ms) (average mu = 0.999, current mu = 0.999) finalize incremental marking via task; GC in old space requested
+[49407:0x4027c000]    50176 ms: Scavenge 53.5 (58.6) -> 53.5 (58.6) MB, pooled: 125 MB, 0.57 / 0.00 ms  (average mu = 0.999, current mu = 0.999) allocation failure; 
+[49407:0x4027c000]    50229 ms: Scavenge 65.0 (70.1) -> 65.0 (74.1) MB, pooled: 121 MB, 0.97 / 0.00 ms  (average mu = 0.999, current mu = 0.999) allocation failure; 
+[49407:0x4027c000]    50325 ms: Mark-Compact 107.9 (117.0) -> 50.2 (67.1) MB, pooled: 113 MB, 10.84 / 0.00 ms  (+ 0.0 ms in 2 steps since start of marking, biggest step 0.0 ms, walltime since start of marking 96 ms) (average mu = 0.999, current mu = 0.999) finalize incremental marking via stack guard; GC in old space requested
