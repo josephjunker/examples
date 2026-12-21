@@ -1,4 +1,8 @@
-import { countIterable, filterIterable, mapIterable, takeIterable } from "./iterables.mts";
+import { 
+    countIterable_export as countIterable,
+    filterIterable_export as filterIterable, 
+    mapIterable_export as mapIterable, 
+    takeIterable_export as takeIterable } from "./iterables.mts";
 
 export function iterablePipeline_1(
     step: number,

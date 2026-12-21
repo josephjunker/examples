@@ -106,33 +106,64 @@ export function forkJoin<In, Out>(
     const yes = branches.truePath;
     const no = branches.falsePath;
 
-    return function <Final>(
-        next: Consumer<Out, Final>,
-    ): Consumer<In, Final> {
+    return function <Final>(next: Consumer<Out, Final>): Consumer<In, Final> {
         return () => {
             const kNext = next();
 
             let isYesDone = false;
             let isNoDone = false;
 
-            const kYes = yes(() => kNext)();
-            const kNo = no(() => kNext)();
+            const kYes = yes(() => ({
+                step: kNext.step,
+                done: () => void undefined,
+            }))();
+
+            const kNo = no(() => ({
+                step: kNext.step,
+                done: () => void undefined,
+            }))();
+
+            let yesCollected = false;
+            let noCollected = false;
+
+            let sawYesLast = true;
 
             return {
                 step: (input: In) => {
                     if (fn(input)) {
                         if (!isYesDone) {
+                            sawYesLast = true;
                             isYesDone = kYes.step(input);
+
+                            if (isYesDone) {
+                                yesCollected = true;
+                                kYes.done();
+                            }
                         }
                         return isYesDone && isNoDone;
                     } else {
                         if (!isNoDone) {
+                            sawYesLast = false;
                             isNoDone = kNo.step(input);
+
+                            if (isNoDone) {
+                                noCollected = true;
+                                kNo.done();
+                            }
                         }
                         return isYesDone && isNoDone;
                     }
                 },
-                done: kNext.done,
+                done: () => {
+                    if (sawYesLast) {
+                        if (!noCollected) kNo.done();
+                        if (!yesCollected) kYes.done();
+                    } else {
+                        if (!yesCollected) kYes.done();
+                        if (!noCollected) kNo.done();
+                    }
+                    return kNext.done();
+                },
             };
         };
     };
