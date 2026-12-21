@@ -28,7 +28,8 @@ function runIterable(dataSize: number): Array<Array<number>> {
     let result = new Array(1000);
 
     for (let i = 1; i <= 1000; i++) {
-        result[i] = iterablePipeline(Math.ceil(i / 100), dataSize);
+        const stepSize = Math.ceil(i / 100);
+        result[i] = iterablePipeline(stepSize, dataSize);
     }
 
     return result;
@@ -38,7 +39,8 @@ function runTransducer(dataSize: number): Array<Array<number>> {
     let result = new Array(1000);
 
     for (let i = 1; i <= 1000; i++) {
-        result[i] = transducerPipeline(Math.ceil(i / 100), dataSize);
+        const stepSize = Math.ceil(i / 100);
+        result[i] = transducerPipeline(stepSize, dataSize);
     }
 
     return result;

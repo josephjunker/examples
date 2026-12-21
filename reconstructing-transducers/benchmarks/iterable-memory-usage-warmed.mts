@@ -23,6 +23,7 @@ export function iterablePipeline_1(
     return results;
 }
 
+// begin-snippet: interval
 let i = 0;
 
 setInterval(() => {
@@ -30,3 +31,4 @@ setInterval(() => {
   i++;
   if (i === 5) process.exit();
 }, 10_000)
+// end-snippet

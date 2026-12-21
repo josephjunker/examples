@@ -1,28 +1,38 @@
 
-export type Consumer<StepInput, FinalResult> = {
+
+// begin-snippet: consumer-2
+type Terminated_2 = { tag: "Terminated" }
+
+type Consumer_2<Input, Final> = () => {
+    step: (input: Input) => undefined | Terminated_2;
+    done: () => Final;
+};
+// end-snippet
+
+// begin-snippet: consumer
+type Consumer<StepInput, FinalResult> = () => {
     // Returns true if the caller should stop providing values
     step: (input: StepInput) => boolean;
-    collect: () => FinalResult;
+    done: () => FinalResult;
 };
+// end-snippet: consumer
 
-export type ConsumerFactory<StepInput, FinalResult> = () => Consumer<
-    StepInput,
-    FinalResult
->;
+type Transformation<In, Out> = <Final>(
+    next: Consumer<Out, Final>,
+) => Consumer<In, Final>;
 
-export type Transformation<In, Out> = <Final>(
-    next: ConsumerFactory<Out, Final>,
-) => ConsumerFactory<In, Final>;
+export type TransformationExport<In, Out> = Transformation<In, Out>;
+export type ConsumerExport<StepInput, FinalResult> = Consumer<StepInput, FinalResult>;
 
-export type Collector<In, Final> = () => ConsumerFactory<In, Final>;
+export type Collector<In, Final> = () => Consumer<In, Final>;
 
-export type Producer<A> = () => <T>(value: (t: A) => T, setDone: () => T) => T;
+// begin-snippet: producer
+type Producer<A> = () => <T>(value: (t: A) => T, setDone: () => T) => T;
 
-
-export function transform<In, Out, Final>(
+function transform<In, Out, Final>(
     source: Producer<In>,
     transformation: Transformation<In, Out>,
-    sink: ConsumerFactory<Out, Final>,
+    sink: Consumer<Out, Final>,
 ): Final {
     const getter = source();
     const k = transformation(sink)();
@@ -47,19 +57,38 @@ export function transform<In, Out, Final>(
         if (isDone) break;
     }
 
-    return k.collect();
+    return k.done();
 }
+// end-snippet: producer
+
+export type ProducerExport<A> = Producer<A>;
+export const transform_export = transform;
+
+// begin-snippet: fromIterable
+function fromIterable<A>(iter: Iterable<A>): Producer<A> {
+    return () => {
+        const iterator = iter[Symbol.iterator]();
+
+        return (value, done) => {
+            const result = iterator.next();
+
+            if (!result.done) return value(result.value);
+            return done();
+        };
+    };
+}
+// end-snippet
 
 export function map<A, B>(fn: (a: A) => B): Transformation<A, B> {
     return function <Final>(
-        next: ConsumerFactory<B, Final>,
-    ): ConsumerFactory<A, Final> {
+        next: Consumer<B, Final>,
+    ): Consumer<A, Final> {
         return () => {
             const k = next();
 
             return {
                 step: (input: A) => k.step(fn(input)),
-                collect: k.collect,
+                done: k.done,
             };
         };
     };
@@ -67,44 +96,20 @@ export function map<A, B>(fn: (a: A) => B): Transformation<A, B> {
 
 export function filter<T>(fn: (t: T) => boolean) {
     return function <Final>(
-        next: ConsumerFactory<T, Final>,
-    ): ConsumerFactory<T, Final> {
+        next: Consumer<T, Final>,
+    ): Consumer<T, Final> {
         return () => {
             const k = next();
 
             return {
                 step: (input: T) => (fn(input) ? k.step(input) : false),
-                collect: k.collect,
+                done: k.done,
             };
         };
     };
 }
 
-export function take<A>(count: number): Transformation<A, A> {
-    if (count < 0) throw new Error("count must be >= 0");
-
-    return function <Final>(
-        next: ConsumerFactory<A, Final>,
-    ): ConsumerFactory<A, Final> {
-        return () => {
-            const k = next();
-
-            let taken = 0;
-
-            return {
-                step: (a: A) => {
-                    taken++;
-                    if (taken > count) {
-                        return true;
-                    }
-                    return k.step(a);
-                },
-                collect: k.collect,
-            };
-        };
-    };
-}
-
+// begin-snippet: count
 export function count(start: number, step: number): Producer<number> {
     return () => {
         let current = start;
@@ -116,6 +121,7 @@ export function count(start: number, step: number): Producer<number> {
         }
     }
 }
+// end-snippet
 
 export class Pipeline<In, Out> {
     private readonly transformation: Transformation<In, Out>;
@@ -143,7 +149,7 @@ export class Pipeline<In, Out> {
     }
 }
 
-export function collectArray<T>(): ConsumerFactory<T, Array<T>> {
+export function collectArray<T>(): Consumer<T, Array<T>> {
     const result: Array<T> = [];
 
     return () => ({
@@ -151,6 +157,81 @@ export function collectArray<T>(): ConsumerFactory<T, Array<T>> {
             result.push(input);
             return false;
         },
-        collect: () => result,
+        done: () => result,
     });
 }
+
+// begin-snippet: post-changes
+function collectSet<A>(): Consumer<A, Set<A>> {
+    return () => {
+        const state = new Set<A>();
+
+        return {
+            step: (item) => {
+                state.add(item);
+                return false;
+            },
+            done: () => state
+        };
+    };
+}
+
+function take<A>(count: number): Transformation<A, A> {
+    return function <Final>(next: Consumer<A, Final>): Consumer<A, Final> {
+        return () => {
+            const kNext = next();
+
+            let taken = 0;
+
+            return {
+                step: (input) => {
+                    taken++;
+
+                    return taken <= count ?
+                        kNext.step(input) :
+                        true;
+                },
+                done: kNext.done
+            };
+        };
+    }
+}
+
+function double<A>(times: number): Transformation<A, A> {
+    return function <Final>(next: Consumer<A, Final>): Consumer<A, Final> {
+        return () => {
+            const kNext = next();
+
+            return {
+                step: (input) => {
+                    const isDone = kNext.step(input);
+                    return isDone ? true : kNext.step(input);
+                },
+                done: kNext.done
+            };
+        };
+    };
+}
+
+function consumeArray<A, B, Final>(
+    transformer: Transformation<A, B>,
+    collector: Consumer<B, Final>,
+
+    // We used to have an argument for initial state here,
+    // but we no longer need it. The initial state lives
+    // inside the collector.
+
+    arr: Array<A>
+): Final {
+    const pipeline = transformer(collector)();
+
+    for (let i = 0; i < arr.length; i++) {
+        const isDone = pipeline.step(arr[i]!);
+        if (isDone) return pipeline.done();
+    }
+
+    return pipeline.done();
+}
+// end-snippet
+
+export const take_export = take;

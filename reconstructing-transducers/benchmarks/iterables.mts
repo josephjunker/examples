@@ -1,5 +1,6 @@
 
-export function* mapIterable<A, B>(
+// begin-snippet: iterable-fns
+function* mapIterable<A, B>(
     fn: (a: A) => B,
     input: IterableIterator<A>
 ): IterableIterator<B> {
@@ -8,7 +9,7 @@ export function* mapIterable<A, B>(
     }
 }
 
-export function* filterIterable<A>(
+function* filterIterable<A>(
     fn: (a: A) => boolean,
     input: IterableIterator<A>
 ): IterableIterator<A> {
@@ -17,7 +18,7 @@ export function* filterIterable<A>(
     }
 }
 
-export function* takeIterable<A>(
+function* takeIterable<A>(
     count: number,
     input: IterableIterator<A> 
 ): IterableIterator<A> {
@@ -30,7 +31,7 @@ export function* takeIterable<A>(
     }
 }
 
-export function* countIterable(
+function* countIterable(
     start: number,
     step: number,
 ): IterableIterator<number> {
@@ -41,3 +42,9 @@ export function* countIterable(
         current += step;
     }
 }
+// end-snippet
+
+export const mapIterable_export = mapIterable;
+export const filterIterable_export = filterIterable;
+export const takeIterable_export = takeIterable;
+export const countIterable_export = countIterable;

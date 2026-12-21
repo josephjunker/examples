@@ -4,6 +4,7 @@ import * as assert from "uvu/assert";
 
 import { iterablePipeline, transducerPipeline } from "./pipelines.mts";
 
+// begin-snippet: pipeline-equivalence
 test("equivalence", () => {
     fc.assert(
         fc.property(
@@ -15,5 +16,6 @@ test("equivalence", () => {
                     transducerPipeline(step, count))
             }));
 });
+// end-snippet
 
 test.run();

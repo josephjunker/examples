@@ -1,6 +1,19 @@
-import { collectArray, count, filter, map, Pipeline, take, transform } from "../examples/everything.mts";
-import { countIterable, filterIterable, mapIterable, takeIterable } from "./iterables.mts";
+import { 
+    collectArray,
+    count,
+    filter,
+    map,
+    Pipeline,
+    take_export as take,
+    transform_export as transform
+} from "../examples/everything.mts";
+import { 
+    countIterable_export as countIterable, 
+    filterIterable_export as filterIterable, 
+    mapIterable_export as mapIterable, 
+    takeIterable_export as takeIterable } from "./iterables.mts";
 
+// begin-snippet: pipelines
 export function iterablePipeline(
     step: number,
     count: number
@@ -32,4 +45,4 @@ export function transducerPipeline(
         collectArray()
     )
 }
-
+// end-snippet

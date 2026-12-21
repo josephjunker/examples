@@ -1,6 +1,11 @@
-import { countIterable, filterIterable, mapIterable, takeIterable } from "./iterables.mts";
+import { 
+    countIterable_export as countIterable, 
+    filterIterable_export as filterIterable, 
+    mapIterable_export as mapIterable, 
+    takeIterable_export as takeIterable } from "./iterables.mts";
 
-export function iterablePipeline_1(
+// begin-snippet: iterable-memory-usage
+export function iterablePipeline(
     step: number,
     count: number
 ): Array<number> {
@@ -23,7 +28,8 @@ export function iterablePipeline_1(
     return results;
 }
 
-const results = iterablePipeline_1(5, 1_000_000);
+const results = iterablePipeline(5, 1_000_000);
+// end-snippet
 
 // I want to make sure these results get collected and the loop as a whole
 // doesn't get optimized away, and this seems like one way to do it
