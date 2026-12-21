@@ -1,15 +1,15 @@
 
 // begin-snippet: recap-signature
-type Consumer<Input, Final> = () => {
+type Consumer_1<Input, Final> = () => {
     step: (input: Input, state: Final) => Final | Terminated<Final>;
     done: (state: Final) => Final;
 };
 
-type Transformation<In, Out> = <Final>(next: Consumer<Out, Final>) => Consumer<In, Final>;
+type Transformation_1<In, Out> = <Final>(next: Consumer_1<Out, Final>) => Consumer_1<In, Final>;
 // end-snippet
 
-export type ConsumerExport<Input, Final> = Consumer<Input, Final>;
-export type TransformationExport<In, Out> = Transformation<In, Out>;
+export type ConsumerExport<Input, Final> = Consumer_1<Input, Final>;
+export type TransformationExport<In, Out> = Transformation_1<In, Out>;
 
 // begin-snippet: terminated
 const tag = "magic string unlikely to ever occur elsewhere in practice" as const;
@@ -28,7 +28,7 @@ function isTerminated<T>(value: T | Terminated<T>): value is Terminated<T> {
 export const isTerminatedExport = isTerminated;
 
 // begin-snippet: nested
-const nested: Transformation<string, number> = next => {
+const nested: Transformation_1<string, number> = next => {
     return map((str: string) => str.length)
         (filter((n: number) => n % 2 === 0)(
             map((n: number) => n * 5)(
@@ -37,8 +37,8 @@ const nested: Transformation<string, number> = next => {
 // end-snippet
 
 // begin-snippet: take
-export function take<A>(count: number): Transformation<A, A> {
-    return function <Final>(next: Consumer<A, Final>): Consumer<A, Final> {
+export function take<A>(count: number): Transformation_1<A, A> {
+    return function <Final>(next: Consumer_1<A, Final>): Consumer_1<A, Final> {
         return () => {
             const kNext = next();
 
@@ -59,8 +59,8 @@ export function take<A>(count: number): Transformation<A, A> {
 }
 // end-snippet
 
-export function filter<A>(fn: (a: A) => boolean): Transformation<A, A> {
-    return function <Final>(next: Consumer<A, Final>): Consumer<A, Final> {
+export function filter<A>(fn: (a: A) => boolean): Transformation_1<A, A> {
+    return function <Final>(next: Consumer_1<A, Final>): Consumer_1<A, Final> {
         return () => {
             const kNext = next();
 
@@ -72,8 +72,8 @@ export function filter<A>(fn: (a: A) => boolean): Transformation<A, A> {
     };
 }
 
-function map<A, B>(fn: (a: A) => B): Transformation<A, B> {
-    return function <Final>(next: Consumer<B, Final>): Consumer<A, Final> {
+function map<A, B>(fn: (a: A) => B): Transformation_1<A, B> {
+    return function <Final>(next: Consumer_1<B, Final>): Consumer_1<A, Final> {
         return () => {
             const kNext = next();
 
@@ -86,27 +86,27 @@ function map<A, B>(fn: (a: A) => B): Transformation<A, B> {
 }
 
 class Pipeline<In, Out> {
-    private readonly transformation: Transformation<In, Out>;
+    private readonly transformation: Transformation_1<In, Out>;
 
-    private constructor(transformation: Transformation<In, Out>) {
+    private constructor(transformation: Transformation_1<In, Out>) {
         this.transformation = transformation;
     }
 
     public static start<In, Out>(
-        transformation: Transformation<In, Out>,
+        transformation: Transformation_1<In, Out>,
     ): Pipeline<In, Out> {
         return new Pipeline(transformation);
     }
 
     public into<NewOut>(
-        transformation: Transformation<Out, NewOut>,
+        transformation: Transformation_1<Out, NewOut>,
     ): Pipeline<In, NewOut> {
         return new Pipeline((consumer) =>
             this.transformation(transformation(consumer)),
         );
     }
 
-    public end(): Transformation<In, Out> {
+    public end(): Transformation_1<In, Out> {
         return this.transformation;
     }
 }
@@ -122,8 +122,8 @@ const linear = Pipeline
 
 // begin-snippet: consume-array
 function consumeArray<A, B, Final>(
-    transformer: Transformation<A, B>,
-    collector: Consumer<B, Final>,
+    transformer: Transformation_1<A, B>,
+    collector: Consumer_1<B, Final>,
     init: Final,
     arr: Array<A>
 ): Final {
@@ -143,7 +143,7 @@ function consumeArray<A, B, Final>(
 // end-snippet
 
 // begin-snippet: collect-set
-function collectSet<A>(): Consumer<A, Set<A>> {
+function collectSet<A>(): Consumer_1<A, Set<A>> {
     return () => ({
         step: (item, state) => {
             state.add(item);
@@ -168,8 +168,8 @@ const loudShortStrings = consumeArray(
 // end-snippet
 
 // begin-snippet: double
-function double<A>(times: number): Transformation<A, A> {
-    return function <Final>(next: Consumer<A, Final>): Consumer<A, Final> {
+function double<A>(times: number): Transformation_1<A, A> {
+    return function <Final>(next: Consumer_1<A, Final>): Consumer_1<A, Final> {
         return () => {
             const kNext = next();
 

@@ -4,17 +4,18 @@ import { type ConsumerExport as Consumer } from "./recap.mts";
 // begin-snippet: collect-set
 function collectSet<A>(): Consumer<A, Set<A>> {
     return () => {
-        const state = new Set();
+        // We store the state here, now
+        const state = new Set<A>();
 
         return {
-            // The `state` argument is vestigial
-            step: (item, state) => {
+            // The `_state` argument is vestigial
+            step: (item, _state) => {
                 state.add(item);
 
                 // This return value is vestigial
                 return state;
             },
-            done: (state) => state
+            done: (_state) => state
         };
     };
 }

@@ -188,7 +188,7 @@ function take<A>(count: number): Transformation<A, A> {
                     taken++;
 
                     return taken <= count ?
-                        kNext.step(input) :
+                        kNext.step(input) || taken === count :
                         true;
                 },
                 done: kNext.done

@@ -10,7 +10,10 @@ import { drop } from "./drop.mts";
 
 // begin-snippet: accumulator-filter
 function accumulatorFilter<A, Acc>(
-    fn: <T>(acc: Acc, input: A, k: (keep: boolean, acc: Acc) => T) => T,
+    fn: <T>(
+        acc: Acc, 
+        input: A, 
+        k: (keep: boolean, acc: Acc) => T) => T,
     acc: Acc,
 ): Transformation<A, A> {
     return function <Final>(
@@ -22,6 +25,10 @@ function accumulatorFilter<A, Acc>(
             let currentAcc = acc;
             let currentKeep: boolean;
 
+            // The continuation function that will be passed 
+            // to the filtering function, allowing it to return 
+            // both a boolean and a new accumulator without 
+            // boxing.
             function accept(keep: boolean, acc: Acc) {
                 currentAcc = acc;
                 currentKeep = keep;
@@ -30,7 +37,11 @@ function accumulatorFilter<A, Acc>(
             return {
                 step: (input: A) => {
                     fn(currentAcc, input, accept);
+
+                    // Only pass the value forward if it wasn't
+                    // filtered out.
                     if (currentKeep) return k.step(input);
+
                     return false;
                 },
                 done: k.done,
@@ -106,13 +117,22 @@ export function forkJoin<In, Out>(
     const yes = branches.truePath;
     const no = branches.falsePath;
 
-    return function <Final>(next: Consumer<Out, Final>): Consumer<In, Final> {
+    return function <Final>(
+        next: Consumer<Out, Final>): Consumer<In, Final> {
+
         return () => {
             const kNext = next();
 
             let isYesDone = false;
             let isNoDone = false;
 
+            // Construct the processes for the true and false
+            // branches. They both share `kNext.step` as their
+            // next step, which will cause their outputs to
+            // be joined in sequence. Their `done` logic
+            // is a stub, allowing forkJoin to intercept and
+            // control when the following non-branched logic
+            // is completed.
             const kYes = yes(() => ({
                 step: kNext.step,
                 done: () => void undefined,
@@ -123,9 +143,14 @@ export function forkJoin<In, Out>(
                 done: () => void undefined,
             }))();
 
+            // We only want to call `done` on each branch
+            // once, so we need to track it.
             let yesCollected = false;
             let noCollected = false;
 
+            // Tracking to help us choose which branch should
+            // be flushed first, if neither terminates 
+            // internally.
             let sawYesLast = true;
 
             return {
