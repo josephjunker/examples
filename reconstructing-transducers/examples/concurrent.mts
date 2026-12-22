@@ -4,7 +4,6 @@ import {
     type ProducerExport as Producer,
     transform_export as transform,
     take_export as take,
-    fromArray,
     toArray
 } from "./everything.mts";
 
@@ -66,6 +65,19 @@ const input = [
     "beaver",
     "camel"
 ]
+
+
+export function fromArray<A>(arr: Array<A>): Producer<A> {
+    return () => {
+        let index = -1;
+
+        return (value, done) => {
+            index++;
+            if (index >= arr.length) return done();
+            return value(arr[index]!);
+        };
+    };
+}
 
 // begin-snippet: accumulator-filter-usage
 const accResult = transform(
