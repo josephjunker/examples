@@ -117,14 +117,16 @@ export function forkJoin<In, Out>(
     const yes = branches.truePath;
     const no = branches.falsePath;
 
-    return function <Final>(
-        next: Consumer<Out, Final>): Consumer<In, Final> {
-
+    return function <Final>(next: Consumer<Out, Final>): Consumer<In, Final> {
         return () => {
             const kNext = next();
 
+            // We only want to call `done` on each branch
+            // once, so we need to track it.
             let isYesDone = false;
             let isNoDone = false;
+
+            let downstreamTerminated = false;
 
             // Construct the processes for the true and false
             // branches. They both share `kNext.step` as their
@@ -134,19 +136,26 @@ export function forkJoin<In, Out>(
             // control when the following non-branched logic
             // is completed.
             const kYes = yes(() => ({
-                step: kNext.step,
+                step: (out) => {
+                    const isDone = kNext.step(out);
+                    if (isDone) downstreamTerminated = true;
+                    return isDone;
+                },
                 done: () => void undefined,
             }))();
 
             const kNo = no(() => ({
-                step: kNext.step,
+                step: (out) => {
+                    const isDone = kNext.step(out);
+                    if (isDone) downstreamTerminated = true;
+                    return isDone;
+                },
                 done: () => void undefined,
             }))();
 
-            // We only want to call `done` on each branch
-            // once, so we need to track it.
-            let yesCollected = false;
-            let noCollected = false;
+            // We also only want to call `done` once per branch
+            let yesDone = false;
+            let noDone = false;
 
             // Tracking to help us choose which branch should
             // be flushed first, if neither terminates 
@@ -161,31 +170,31 @@ export function forkJoin<In, Out>(
                             isYesDone = kYes.step(input);
 
                             if (isYesDone) {
-                                yesCollected = true;
+                                yesDone = true;
                                 kYes.done();
                             }
                         }
-                        return isYesDone && isNoDone;
+                        return downstreamTerminated || (isYesDone && isNoDone);
                     } else {
                         if (!isNoDone) {
                             sawYesLast = false;
                             isNoDone = kNo.step(input);
 
                             if (isNoDone) {
-                                noCollected = true;
+                                noDone = true;
                                 kNo.done();
                             }
                         }
-                        return isYesDone && isNoDone;
+                        return downstreamTerminated || (isYesDone && isNoDone);
                     }
                 },
                 done: () => {
                     if (sawYesLast) {
-                        if (!noCollected) kNo.done();
-                        if (!yesCollected) kYes.done();
+                        if (!noDone) kNo.done();
+                        if (!yesDone) kYes.done();
                     } else {
-                        if (!yesCollected) kYes.done();
-                        if (!noCollected) kNo.done();
+                        if (!yesDone) kYes.done();
+                        if (!noDone) kNo.done();
                     }
                     return kNext.done();
                 },
