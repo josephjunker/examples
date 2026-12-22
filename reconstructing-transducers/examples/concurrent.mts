@@ -8,6 +8,8 @@ import {
 
 import { drop } from "./drop.mts";
 
+import * as assert from "uvu/assert";
+
 // begin-snippet: accumulator-filter
 function accumulatorFilter<A, Acc>(
     fn: <T>(
@@ -88,7 +90,7 @@ export function fromArray<A>(arr: Array<A>): Producer<A> {
 }
 
 // begin-snippet: accumulator-filter-usage
-transform(
+const accResult = transform(
     fromArray(input),
     accumulatorFilter((acc, item, k) => {
         if (item.length >= 6) {
@@ -96,7 +98,7 @@ transform(
             return k(acc.longCount <= 3, acc);
         } else {
             acc.shortCount++;
-            return k(acc.longCount >= 2, acc);
+            return k(acc.shortCount > 2, acc);
         }
     }, {
         longCount: 0,
@@ -105,6 +107,15 @@ transform(
     toArray()
 );
 // end-snippet
+
+assert.equal(accResult, [
+    "crow",
+    "ferret",
+    "rat",
+    "marmot",
+    "wombat",
+    "camel"
+]);
 
 // begin-snippet: forkJoin
 export function forkJoin<In, Out>(
@@ -205,7 +216,7 @@ export function forkJoin<In, Out>(
 // end-snippet
 
 // begin-snippet: forkJoin-usage
-transform(
+const concurrentResult = transform(
     fromArray(input),
     forkJoin(
         (input: string) => input.length >= 6,
@@ -217,3 +228,12 @@ transform(
     toArray()
 );
 // end-snippet
+
+assert.equal(concurrentResult, [
+    "crow",
+    "ferret",
+    "rat",
+    "marmot",
+    "wombat",
+    "camel"
+]);

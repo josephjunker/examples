@@ -1,7 +1,11 @@
+import { fromArray, toArray } from "./concurrent.mts";
 import {
     type TransformationExport as Transformation,
-    type ConsumerExport as Consumer
+    type ConsumerExport as Consumer,
+    transform_export as transform
 } from "./everything.mts";
+
+import * as assert from "uvu/assert";
 
 export function drop<A>(count: number): Transformation<A, A> {
     return function <Final>(next: Consumer<A, Final>): Consumer<A, Final> {
@@ -16,10 +20,18 @@ export function drop<A>(count: number): Transformation<A, A> {
 
                     return dropped > count ?
                         kNext.step(input) :
-                        true;
+                        false;
                 },
                 done: kNext.done
             };
         };
     }
 }
+
+assert.equal(
+    transform(
+        fromArray([1, 2, 3, 4, 5]),
+        drop(3),
+        toArray()
+    ),
+    [4, 5]);
