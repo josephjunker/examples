@@ -1,3 +1,4 @@
+import * as assert from "uvu/assert";
 
 // begin-snippet: recap-signature
 type Consumer_1<Input, Final> = () => {
@@ -167,8 +168,10 @@ const loudShortStrings = consumeArray(
     inputArray);
 // end-snippet
 
+assert.equal(loudShortStrings, new Set(["AAAA", "CC"]));
+
 // begin-snippet: double
-function double<A>(times: number): Transformation_1<A, A> {
+function double<A>(): Transformation_1<A, A> {
     return function <Final>(next: Consumer_1<A, Final>): Consumer_1<A, Final> {
         return () => {
             const kNext = next();
@@ -185,3 +188,31 @@ function double<A>(times: number): Transformation_1<A, A> {
     };
 }
 // end-snippet
+
+function collectArray<A>(): Consumer_1<A, Array<A>> {
+    return () => ({
+        step: (item, state) => {
+            state.push(item);
+            return state;
+        },
+        done: (state) => state
+    });
+}
+
+const doubledSet = consumeArray(
+    double(),
+    collectSet(),
+    new Set<number>(),
+    [1, 2, 3]
+);
+
+assert.equal(doubledSet, new Set([1, 2, 3]))
+
+const doubledArray = consumeArray(
+    double(),
+    collectArray(),
+    [],
+    [1, 2, 3]
+);
+
+assert.equal(doubledArray, [1, 1, 2, 2, 3, 3]);

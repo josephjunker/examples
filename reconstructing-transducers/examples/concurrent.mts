@@ -3,7 +3,9 @@ import {
     type ConsumerExport as Consumer,
     type ProducerExport as Producer,
     transform_export as transform,
-    take_export as take
+    take_export as take,
+    fromArray,
+    toArray
 } from "./everything.mts";
 
 import { drop } from "./drop.mts";
@@ -64,30 +66,6 @@ const input = [
     "beaver",
     "camel"
 ]
-
-export function toArray<T>(): Consumer<T, Array<T>> {
-    const result: Array<T> = [];
-
-    return () => ({
-        step: (input: T) => {
-            result.push(input);
-            return false;
-        },
-        done: () => result,
-    });
-}
-
-export function fromArray<A>(arr: Array<A>): Producer<A> {
-    return () => {
-        let index = -1;
-
-        return (value, done) => {
-            index++;
-            if (index >= arr.length) return done();
-            return value(arr[index]!);
-        };
-    };
-}
 
 // begin-snippet: accumulator-filter-usage
 const accResult = transform(

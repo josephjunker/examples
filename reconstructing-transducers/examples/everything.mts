@@ -1,4 +1,4 @@
-
+import * as assert from "uvu/assert";
 
 // begin-snippet: consumer-2
 type Terminated_2 = { tag: "Terminated" }
@@ -234,4 +234,34 @@ function consumeArray<A, B, Final>(
 }
 // end-snippet
 
+assert.equal(transform(
+    count(0, 1),
+    take(5),
+    toArray()
+), [0, 1, 2, 3, 4]);
+
 export const take_export = take;
+
+export function fromArray<A>(arr: Array<A>): Producer<A> {
+    return () => {
+        let index = -1;
+
+        return (value, done) => {
+            index++;
+            if (index >= arr.length) return done();
+            return value(arr[index]!);
+        };
+    };
+}
+
+export function toArray<T>(): Consumer<T, Array<T>> {
+    const result: Array<T> = [];
+
+    return () => ({
+        step: (input: T) => {
+            result.push(input);
+            return false;
+        },
+        done: () => result,
+    });
+}

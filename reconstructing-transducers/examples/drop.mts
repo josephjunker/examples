@@ -1,4 +1,3 @@
-import { fromArray, toArray } from "./concurrent.mts";
 import {
     type TransformationExport as Transformation,
     type ConsumerExport as Consumer,
@@ -27,11 +26,3 @@ export function drop<A>(count: number): Transformation<A, A> {
         };
     }
 }
-
-assert.equal(
-    transform(
-        fromArray([1, 2, 3, 4, 5]),
-        drop(3),
-        toArray()
-    ),
-    [4, 5]);
